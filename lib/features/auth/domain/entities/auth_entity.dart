@@ -1,0 +1,38 @@
+import 'package:equatable/equatable.dart';
+import 'package:lost_n_found/features/batch/domain/entities/batch_entity.dart';
+
+class AuthEntity extends Equatable {
+  final String? authId;
+  final String email;
+  final String fullName;
+  final String? phoneNumber;
+  final String? batchId;
+  final String username;
+  final String? password;
+  final BatchEntity? batch;
+  final String? profilePicture;
+
+  AuthEntity({
+    this.authId,
+    required this.email,
+    required this.fullName,
+    this.phoneNumber,
+    this.batchId,
+    required this.username,
+    this.password,
+    this.batch,
+    this.profilePicture,
+  });
+  @override
+  List<Object?> get props => [
+    authId,
+    email,
+    fullName,
+    phoneNumber,
+    batchId,
+    username,
+    password,
+    batch,
+    profilePicture,
+  ]; 
+}
