@@ -34,5 +34,5 @@ class AuthEntity extends Equatable {
     password,
     batch,
     profilePicture,
-  ]; 
+  ];
 }
