@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lost_n_found/features/auth/domain/usecases/login_usercase.dart';
+import 'package:lost_n_found/features/auth/domain/usecases/login_usecase.dart';
 import 'package:lost_n_found/features/auth/domain/usecases/register_usecase.dart';
 import 'package:lost_n_found/features/auth/presentation/state/auth_state.dart';
 

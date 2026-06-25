@@ -9,7 +9,7 @@ import 'package:lost_n_found/features/batch/domain/repositories/batch_repositori
 
 final batchRepositoryProvider = Provider<IBatchRepository>((ref) {
   return BatchRepository(datasource: ref.read(batchDataLocalSourceProvider));
-}); 
+});
 
 class BatchRepository implements IBatchRepository {
   final IBatchDatasource _datasource;
@@ -33,9 +33,16 @@ class BatchRepository implements IBatchRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> deleteBatch(String batchId) {
-    // TODO: implement deleteBatch
-    throw UnimplementedError();
+  Future<Either<Failure, bool>> deleteBatch(String batchId) async {
+    try {
+      final result = await _datasource.deleteBatch(batchId);
+      if (result) {
+        return Right(true);
+      }
+      return Left(LocalDatabaseFailure(message: "Failed to delete batch"));
+    } catch (e) {
+      return Left(LocalDatabaseFailure(message: e.toString()));
+    }
   }
 
   @override
@@ -50,14 +57,26 @@ class BatchRepository implements IBatchRepository {
   }
 
   @override
-  Future<Either<Failure, BatchEntity>> getBatchById(String batchId) {
-    // TODO: implement getBatchById
-    throw UnimplementedError();
+  Future<Either<Failure, BatchEntity>> getBatchById(String batchId) async {
+    try {
+      final model = await _datasource.getBatchById(batchId);
+      return Right(model.toEntity());
+    } catch (e) {
+      return Left(LocalDatabaseFailure(message: e.toString()));
+    }
   }
 
   @override
-  Future<Either<Failure, bool>> updateBatch(BatchEntity entity) {
-    // TODO: implement updateBatch
-    throw UnimplementedError();
+  Future<Either<Failure, bool>> updateBatch(BatchEntity entity) async {
+    try {
+      final model = BatchHiveModel.fromEntity(entity);
+      final result = await _datasource.updateBatch(model);
+      if (result) {
+        return Right(true);
+      }
+      return Left(LocalDatabaseFailure(message: "Failed to update batch"));
+    } catch (e) {
+      return Left(LocalDatabaseFailure(message: e.toString()));
+    }
   }
 }

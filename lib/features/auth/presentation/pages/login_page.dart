@@ -21,7 +21,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   @override
   void dispose() {
@@ -37,7 +37,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           .login(
             email: _emailController.text.trim(),
             password: _passwordController.text.trim(),
-          ); 
+          );
     }
   }
 
@@ -46,17 +46,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _handleForgotPassword() {
-    // TODO: Implement forgot password
     SnackbarUtils.showInfo(context, 'Forgot password feature coming soon');
   }
 
   void _handleGoogleSignIn() {
-    // TODO: Implement Google Sign In
     SnackbarUtils.showInfo(context, 'Google Sign In coming soon');
   }
 
   void _handleAppleSignIn() {
-    // TODO: Implement Apple Sign In
     SnackbarUtils.showInfo(context, 'Apple Sign In coming soon');
   }
 
@@ -68,15 +65,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final secondaryTextColor =
         Theme.of(context).textTheme.bodySmall?.color ?? AppColors.textMuted;
 
-    ref.listen<AuthState>(authViewModelProvider, (previous, next){
-      if(next.status == AuthStatus.authenticated){
-        // dashboard 
-        AppRoutes.pushReplacement(context, DashboardPage()); 
-      } else if (next.status == AuthStatus.error && next.errorMessage != null){
-        /// error message 
-        SnackbarUtils.showError(context, next.errorMessage!); 
+    ref.listen<AuthState>(authViewModelProvider, (previous, next) {
+      if (next.status == AuthStatus.authenticated) {
+        // dashboard
+        AppRoutes.pushReplacement(context, DashboardPage());
+      } else if (next.status == AuthStatus.error && next.errorMessage != null) {
+        /// error message
+        SnackbarUtils.showError(context, next.errorMessage!);
       }
-    }); 
+    });
 
     return Scaffold(
       body: SafeArea(

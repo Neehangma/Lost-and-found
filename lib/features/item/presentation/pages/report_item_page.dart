@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/snackbar_utils.dart';
@@ -17,6 +20,8 @@ class _ReportItemPageState extends State<ReportItemPage> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> _selectedImages = [];
 
   final List<Map<String, dynamic>> _categories = [
     {'name': 'Electronics', 'icon': Icons.devices_rounded},
@@ -34,6 +39,44 @@ class _ReportItemPageState extends State<ReportItemPage> {
     _descriptionController.dispose();
     _locationController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handlePickImages() async {
+    try {
+      final images = await _imagePicker.pickMultiImage();
+      if (images.isEmpty || !mounted) {
+        return;
+      }
+
+      setState(() {
+        _selectedImages.addAll(images);
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      SnackbarUtils.showError(context, 'Unable to pick image');
+    }
+  }
+
+  void _removeSelectedImage(int index) {
+    setState(() {
+      _selectedImages.removeAt(index);
+    });
+  }
+
+  void _handleSubmit() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    SnackbarUtils.showSuccess(
+      context,
+      _isLostItem
+          ? 'Lost item reported successfully!'
+          : 'Found item reported successfully!',
+    );
+    Navigator.pop(context);
   }
 
   @override
@@ -106,7 +149,9 @@ class _ReportItemPageState extends State<ReportItemPage> {
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
                                   decoration: BoxDecoration(
                                     gradient: _isLostItem
                                         ? AppColors.lostGradient
@@ -148,7 +193,9 @@ class _ReportItemPageState extends State<ReportItemPage> {
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
                                   decoration: BoxDecoration(
                                     gradient: !_isLostItem
                                         ? AppColors.foundGradient
@@ -201,9 +248,7 @@ class _ReportItemPageState extends State<ReportItemPage> {
                         children: [
                           // Add Photo Button
                           GestureDetector(
-                            onTap: () {
-                              // TODO: Implement image picker
-                            },
+                            onTap: _handlePickImages,
                             child: Container(
                               width: 100,
                               height: 100,
@@ -244,6 +289,54 @@ class _ReportItemPageState extends State<ReportItemPage> {
                                     ),
                                   ),
                                 ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: 100,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: _selectedImages.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 12),
+                                itemBuilder: (context, index) {
+                                  return Stack(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: Image.file(
+                                          File(_selectedImages[index].path),
+                                          width: 100,
+                                          height: 100,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 6,
+                                        right: 6,
+                                        child: GestureDetector(
+                                          onTap: () =>
+                                              _removeSelectedImage(index),
+                                          child: Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: const BoxDecoration(
+                                              color: Colors.black54,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.close_rounded,
+                                              color: Colors.white,
+                                              size: 16,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ),
@@ -301,7 +394,8 @@ class _ReportItemPageState extends State<ReportItemPage> {
                         spacing: 10,
                         runSpacing: 10,
                         children: _categories.map((category) {
-                          final isSelected = _selectedCategory == category['name'];
+                          final isSelected =
+                              _selectedCategory == category['name'];
                           return GestureDetector(
                             onTap: () {
                               setState(() {
@@ -317,8 +411,8 @@ class _ReportItemPageState extends State<ReportItemPage> {
                               decoration: BoxDecoration(
                                 gradient: isSelected
                                     ? (_isLostItem
-                                        ? AppColors.lostGradient
-                                        : AppColors.foundGradient)
+                                          ? AppColors.lostGradient
+                                          : AppColors.foundGradient)
                                     : null,
                                 color: isSelected ? null : Colors.white,
                                 borderRadius: BorderRadius.circular(12),
@@ -376,8 +470,7 @@ class _ReportItemPageState extends State<ReportItemPage> {
                             hintText: _isLostItem
                                 ? 'Where did you lose it?'
                                 : 'Where did you find it?',
-                            hintStyle:
-                                TextStyle(color: AppColors.textTertiary),
+                            hintStyle: TextStyle(color: AppColors.textTertiary),
                             prefixIcon: Icon(
                               Icons.location_on_rounded,
                               color: context.textSecondary,
@@ -429,18 +522,7 @@ class _ReportItemPageState extends State<ReportItemPage> {
 
                       // Submit Button
                       GestureDetector(
-                        onTap: () {
-                          if (_formKey.currentState!.validate()) {
-                            // TODO: Submit the form
-                            SnackbarUtils.showSuccess(
-                              context,
-                              _isLostItem
-                                  ? 'Lost item reported successfully!'
-                                  : 'Found item reported successfully!',
-                            );
-                            Navigator.pop(context);
-                          }
-                        },
+                        onTap: _handleSubmit,
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 18),
@@ -463,7 +545,9 @@ class _ReportItemPageState extends State<ReportItemPage> {
                               ),
                               const SizedBox(width: 12),
                               Text(
-                                _isLostItem ? 'Report Lost Item' : 'Report Found Item',
+                                _isLostItem
+                                    ? 'Report Lost Item'
+                                    : 'Report Found Item',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

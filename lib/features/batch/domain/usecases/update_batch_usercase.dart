@@ -12,21 +12,20 @@ class UpdateBatchUsercaseParams extends Equatable {
   final String batchName;
   final String? status;
 
-  UpdateBatchUsercaseParams({
+  const UpdateBatchUsercaseParams({
     required this.batchId,
     required this.batchName,
     this.status,
   });
 
   @override
-  // TODO: implement props
   List<Object?> get props => [batchId, batchName, status];
 }
 
 final updateBatchUsecaseProvider = Provider<UpdateBatchUsercase>((ref) {
   return UpdateBatchUsercase(
     batchRepository: ref.read(batchRepositoryProvider),
-  ); 
+  );
 });
 
 // usecase
@@ -38,7 +37,7 @@ class UpdateBatchUsercase
     : _batchRepository = batchRepository;
   @override
   Future<Either<Failure, bool>> call(UpdateBatchUsercaseParams params) {
-    BatchEntity batchEntity = BatchEntity(
+    final batchEntity = BatchEntity(
       batchName: params.batchName,
       batchId: params.batchId,
       status: params.status,

@@ -78,12 +78,20 @@ class HiveService {
     return _batchBox.values.toList();
   }
 
+  // get batch by id
+  BatchHiveModel? getBatchById(String batchId) {
+    return _batchBox.get(batchId);
+  }
+
   // update
   Future<void> updateBatch(BatchHiveModel model) async {
     await _batchBox.put(model.batchId, model);
   }
 
   // delete
+  Future<void> deleteBatch(String batchId) async {
+    await _batchBox.delete(batchId);
+  }
 
   // ====================AUTH QUERIES ============================
   Box<AuthHiveModel> get _authBox =>

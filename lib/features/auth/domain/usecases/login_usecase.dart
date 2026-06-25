@@ -14,7 +14,6 @@ class LoginUsecaseParams extends Equatable {
   const LoginUsecaseParams({required this.email, required this.password});
 
   @override
-  // TODO: implement props
   List<Object?> get props => [email, password];
 }
 

@@ -9,7 +9,6 @@ import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/utils/snackbar_utils.dart';
 
-
 class SignupPage extends ConsumerStatefulWidget {
   const SignupPage({super.key});
 
@@ -69,8 +68,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             email: _emailController.text,
             username: _nameController.text.trim().split('@').first,
             password: _passwordController.text,
-            phoneNumber: '$_selectedCountryCode${_phoneController.text}', 
-            batchId: _selectedBatch, 
+            phoneNumber: '$_selectedCountryCode${_phoneController.text}',
+            batchId: _selectedBatch,
           );
     }
   }
@@ -94,17 +93,22 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     // auth state
     final authState = ref.watch(authViewModelProvider);
 
-    // listen for auth state changes 
+    // listen for auth state changes
     // ref.read
-    // ref.watch 
-    ref.listen<AuthState>(authViewModelProvider, (previous, next){
-      if(next.status == AuthStatus.error){
-        SnackbarUtils.showError(context, next.errorMessage?? 'Registration failed'); 
-
-      } else if (next.status == AuthStatus.registered){
-        SnackbarUtils.showSuccess(context, next.errorMessage?? 'Registration Sucessful'); 
+    // ref.watch
+    ref.listen<AuthState>(authViewModelProvider, (previous, next) {
+      if (next.status == AuthStatus.error) {
+        SnackbarUtils.showError(
+          context,
+          next.errorMessage ?? 'Registration failed',
+        );
+      } else if (next.status == AuthStatus.registered) {
+        SnackbarUtils.showSuccess(
+          context,
+          next.errorMessage ?? 'Registration Sucessful',
+        );
       }
-    }); 
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -231,6 +235,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                         width: 120,
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedCountryCode,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Code',
                             contentPadding: EdgeInsets.symmetric(
@@ -241,18 +246,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                           items: _countryCodes.map((country) {
                             return DropdownMenuItem<String>(
                               value: country['code'],
-                              child: Row(
-                                children: [
-                                  Text(
-                                    country['flag']!,
-                                    style: TextStyle(fontSize: 18),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    country['code']!,
-                                    style: TextStyle(fontSize: 14),
-                                  ),
-                                ],
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  country['code']!,
+                                  style: TextStyle(fontSize: 14),
+                                ),
                               ),
                             );
                           }).toList(),

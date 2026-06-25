@@ -10,7 +10,7 @@ import 'package:lost_n_found/features/batch/domain/repositories/batch_repositori
 class CreateBatchUsecaseParams extends Equatable {
   final String batchName;
 
-  CreateBatchUsecaseParams({required this.batchName});
+  const CreateBatchUsecaseParams({required this.batchName});
 
   @override
   List<Object?> get props => [batchName];
@@ -18,7 +18,7 @@ class CreateBatchUsecaseParams extends Equatable {
 
 final createBatchUsecaseProvider = Provider<CreateBatchUsecase>((ref) {
   return CreateBatchUsecase(batchRepositiy: ref.read(batchRepositoryProvider));
-}); 
+});
 
 // usecase
 class CreateBatchUsecase
@@ -30,7 +30,11 @@ class CreateBatchUsecase
   @override
   Future<Either<Failure, bool>> call(CreateBatchUsecaseParams params) {
     // create batch entity here
-    BatchEntity batchEntity = BatchEntity(batchName: params.batchName);
+    const status = 'active';
+    final batchEntity = BatchEntity(
+      batchName: params.batchName,
+      status: status,
+    );
     return _batchRepository.createBatch(batchEntity);
   }
 }

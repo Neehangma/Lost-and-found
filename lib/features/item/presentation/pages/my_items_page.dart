@@ -117,10 +117,7 @@ class _MyItemsPageState extends State<MyItemsPage>
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: AppColors.softShadow,
                     ),
-                    child: Icon(
-                      Icons.sort_rounded,
-                      color: context.textPrimary,
-                    ),
+                    child: Icon(Icons.sort_rounded, color: context.textPrimary),
                   ),
                 ],
               ),
@@ -270,8 +267,12 @@ class _MyItemsPageState extends State<MyItemsPage>
               // Edit item
             },
             onDelete: () {
-              // Delete item
-              _showDeleteDialog(context, item['title']);
+              _showDeleteDialog(
+                context: context,
+                items: items,
+                itemIndex: index,
+                itemTitle: item['title'],
+              );
             },
           ),
         );
@@ -279,13 +280,16 @@ class _MyItemsPageState extends State<MyItemsPage>
     );
   }
 
-  void _showDeleteDialog(BuildContext context, String itemTitle) {
+  void _showDeleteDialog({
+    required BuildContext context,
+    required List<Map<String, dynamic>> items,
+    required int itemIndex,
+    required String itemTitle,
+  }) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Delete Item',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -302,7 +306,9 @@ class _MyItemsPageState extends State<MyItemsPage>
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              // TODO: Delete item
+              setState(() {
+                items.removeAt(itemIndex);
+              });
             },
             child: Text(
               'Delete',
@@ -417,8 +423,8 @@ class _MyItemCard extends StatelessWidget {
                           gradient: isResolved
                               ? null
                               : (isLost
-                                  ? AppColors.lostGradient
-                                  : AppColors.foundGradient),
+                                    ? AppColors.lostGradient
+                                    : AppColors.foundGradient),
                           color: isResolved ? AppColors.claimedColor : null,
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -451,7 +457,9 @@ class _MyItemCard extends StatelessWidget {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: _getStatusColor(status).withAlpha(26),
+                                    color: _getStatusColor(
+                                      status,
+                                    ).withAlpha(26),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(

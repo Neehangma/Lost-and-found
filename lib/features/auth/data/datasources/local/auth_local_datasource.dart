@@ -26,8 +26,15 @@ class AuthLocalDatasource implements IAuthDatasource {
 
   @override
   Future<AuthHiveModel?> getCurrentUser() {
-    // TODO: implement getCurrentUser
-    throw UnimplementedError();
+    try {
+      final userId = _userSessionService.getUserId();
+      if (userId == null) {
+        return Future.value(null);
+      }
+      return Future.value(_hiveService.getCurrentUser(userId));
+    } catch (e) {
+      return Future.value(null);
+    }
   }
 
   @override
@@ -44,7 +51,7 @@ class AuthLocalDatasource implements IAuthDatasource {
   Future<AuthHiveModel?> login(String email, String password) async {
     try {
       final user = await _hiveService.login(email, password);
-      // user ko details lai shared prefs ma save garne 
+      // user ko details lai shared prefs ma save garne
       if (user != null) {
         await _userSessionService.saveUserSession(
           userId: user.authId!,
@@ -55,7 +62,6 @@ class AuthLocalDatasource implements IAuthDatasource {
           batchId: user.batchId,
           profilePicture: user.profilePicture ?? '',
         );
- 
       }
       return user;
     } catch (e) {

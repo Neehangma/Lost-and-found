@@ -12,7 +12,7 @@ class AuthEntity extends Equatable {
   final BatchEntity? batch;
   final String? profilePicture;
 
-  AuthEntity({
+  const AuthEntity({
     this.authId,
     required this.email,
     required this.fullName,

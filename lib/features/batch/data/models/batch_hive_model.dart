@@ -3,7 +3,7 @@ import 'package:lost_n_found/core/constants/hive_table_constant.dart';
 import 'package:lost_n_found/features/batch/domain/entities/batch_entity.dart';
 import 'package:uuid/uuid.dart';
 
-part 'batch_hive_model.g.dart'; 
+part 'batch_hive_model.g.dart';
 
 // Box
 // Adapter: binary lai object ma convert garne
@@ -30,7 +30,11 @@ class BatchHiveModel extends HiveObject {
   //FromEntity
   // mathi domain bata tala data layer ma jada
   factory BatchHiveModel.fromEntity(BatchEntity entity) {
-    return BatchHiveModel(batchName: entity.batchName);
+    return BatchHiveModel(
+      batchId: entity.batchId,
+      batchName: entity.batchName,
+      status: entity.status,
+    );
   }
 
   //ToEntityList
